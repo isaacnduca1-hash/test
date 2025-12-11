@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>I.E.C.E.S / FIKAMBI-KAMBI - Hinos</title>
+    <style>
+        /* Splash Screen */
+        #splash {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            background-color: #fff;
+        }
+
+        .splash-logo {
+            width: 150px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .splash-title {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        .splash-verse {
+            font-size: 18px;
+            margin-top: 10px;
+            color: #555;
+        }
+
+        /* Lista de hinos */
+        #list-screen {
+            display: none;
+            margin: 20px;
+        }
+
+        #search {
+            margin-bottom: 20px;
+            padding: 5px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .hymn-item {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .hymn-number {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Letras */
+        #lyrics-container {
+            display: none;
+            margin: 20px;
+        }
+
+        #lyrics-container h1 {
+            margin-bottom: 20px;
+        }
+
+        #lyrics-container pre {
+            white-space: pre-wrap;
+        }
+
+        #back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: blue;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+    <img src="logo.png" alt="Logo da Igreja" class="splash-logo">
+    <h1 class="splash-title">I.E.C.E.S / FIKAMBI-KAMBI</h1>
+    <p class="splash-verse">“Não temas, pequeno rebanho...” – Lucas 12:32</p>
+</div>
+
+<!-- Lista de Hinos -->
+<div id="list-screen">
+    <input type="text" id="search" placeholder="Pesquisar hinos...">
+    <ul id="hymn-list"></ul>
+</div>
+
+<!-- Letras do Hino -->
+<div id="lyrics-container">
+    <h1 id="lyrics-title"></h1>
+    <pre id="lyrics-text"></pre>
+    <a href="#" id="back-link">← Voltar para lista</a>
+</div>
+
+<script>
+    // JSON embutido
+    const hymnsCache = [
+        {
+            "number": "001",
+            "title": "Santo é o Senhor",
+            "lyrics": "Santo, santo, santo é o Senhor dos Exércitos.\nToda a Terra está cheia da Sua glória.\n\nAmém!"
+        },
+        {
+            "number": "002",
+            "title": "Mais Perto Quero Estar",
+            "lyrics": "Mais perto quero estar, meu Deus, de Ti.\nAinda que seja a dor que me una a Ti."
+        },
+        {
+            "number": "003",
+            "title": "Quão Grande És Tu",
+            "lyrics": "Senhor meu Deus, quando eu maravilhado\nOs grandes feitos vejo da Tua mão…"
+        }
+    ];
+
+    // Splash -> Lista após 2s
+    window.onload = function() {
+        setTimeout(() => {
+            document.getElementById("splash").style.display = "none";
+            document.getElementById("list-screen").style.display = "block";
+            renderList(hymnsCache);
+
+            const searchInput = document.getElementById("search");
+            if(searchInput) searchInput.addEventListener("input", filterHymns);
+        }, 2000);
+    };
+
+    // Renderizar lista de hinos
+    function renderList(list) {
+        const ul = document.getElementById("hymn-list");
+        ul.innerHTML = "";
+
+        list.forEach((h, i) => {
+            const li = document.createElement("li");
+            li.className = "hymn-item";
+
+            li.innerHTML = `
+                <span class="hymn-number">${h.number}</span>
+                <span>${h.title}</span>
+                <span>›</span>
+            `;
+
+            li.onclick = () => showLyrics(i);
+
+            ul.appendChild(li);
+        });
+    }
+
+    // Filtrar hinos
+    function filterHymns(e) {
+        const q = e.target.value.toLowerCase();
+        const filtered = hymnsCache.filter(h =>
+            h.title.toLowerCase().includes(q) || h.number.includes(q)
+        );
+        renderList(filtered);
+    }
+
+    // Mostrar letras do hino
+    function showLyrics(index) {
+        const hymn = hymnsCache[index];
+        if(!hymn) return;
+
+        document.getElementById("list-screen").style.display = "none";
+        document.getElementById("lyrics-container").style.display = "block";
+
+        document.getElementById("lyrics-title").textContent = hymn.title;
+        document.getElementById("lyrics-text").textContent = hymn.lyrics;
+    }
+
+    // Voltar para lista
+    document.getElementById("back-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        document.getElementById("lyrics-container").style.display = "none";
+        document.getElementById("list-screen").style.display = "block";
+    });
+
+</script>
+</body>
+</html>
